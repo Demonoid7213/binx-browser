@@ -1,0 +1,563 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0d0b12">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='10' fill='%23985cff'/%3E%3Ctext x='8' y='24' font-family='Arial' font-size='25' font-weight='bold' font-style='italic' fill='%2317111f'%3Eb%3C/text%3E%3C/svg%3E">
+  <title>Jinxed Studios</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --purple: #985cff;
+      --light-purple: #c4a5ff;
+      --muted: #aaa2b5;
+      --line: #ffffff14;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: #0d0b12;
+      color: #fff;
+      font: 14px/1.5 Arial, sans-serif;
+    }
+
+    button, input { font: inherit; }
+    button { color: inherit; }
+
+    header {
+      position: sticky;
+      z-index: 3;
+      top: 0;
+      border-bottom: 1px solid var(--line);
+      background: #17131ef5;
+      backdrop-filter: blur(14px);
+    }
+
+    .tabbar, .toolbar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 14px;
+    }
+
+    .tabbar { min-height: 48px; border-bottom: 1px solid #ffffff0a; }
+    .brand { display: flex; align-items: center; gap: 8px; min-width: 86px; color: #f3edff; font-weight: 700; letter-spacing: 1.5px; }
+    .mark { display: inline-grid; place-items: center; width: 27px; height: 27px; border-radius: 9px; background: linear-gradient(140deg, #c4a5ff, #7040ca); color: #17111f; font-size: 20px; font-style: italic; font-weight: 800; }
+    #tabs { display: flex; align-items: center; gap: 5px; flex: 1; min-width: 0; overflow-x: auto; }
+    .tab { display: flex; align-items: center; gap: 9px; min-width: 105px; max-width: 210px; height: 34px; padding: 0 8px 0 12px; border: 1px solid transparent; border-radius: 9px; background: transparent; color: var(--muted); cursor: pointer; }
+    .tab.active { border-color: var(--line); background: #0d0b12; color: white; }
+    .tab-label { flex: 1; overflow: hidden; text-align: left; text-overflow: ellipsis; white-space: nowrap; }
+    .close-tab { border: 0; background: none; color: #a89eae; cursor: pointer; font-size: 18px; }
+    .icon-button { display: inline-grid; place-items: center; width: 34px; height: 34px; padding: 0; border: 0; border-radius: 9px; background: transparent; color: #d3cbdd; cursor: pointer; font-size: 19px; }
+    .icon-button:hover { background: #ffffff12; color: white; }
+    .toolbar { min-height: 56px; padding-top: 7px; padding-bottom: 9px; }
+    .nav { display: flex; gap: 2px; }
+    #addressForm { display: flex; align-items: center; flex: 1; min-width: 100px; height: 38px; gap: 9px; padding: 0 12px; border: 1px solid #ffffff10; border-radius: 11px; background: #0d0b12; }
+    #addressForm:focus-within { border-color: #985cff9c; box-shadow: 0 0 0 3px #985cff17; }
+    #address { flex: 1; min-width: 0; padding: 0; border: 0; outline: 0; background: transparent; color: white; }
+    #address::placeholder { color: #81788b; }
+    .search-mark { color: var(--light-purple); font-size: 19px; }
+    .shield { display: flex; align-items: center; gap: 7px; height: 34px; padding: 0 10px; border: 1px solid #ffffff12; border-radius: 9px; background: #ffffff08; color: #c2bacd; white-space: nowrap; cursor: pointer; }
+    .shield-dot { width: 7px; height: 7px; border-radius: 50%; background: #9b91a6; }
+
+    main { min-height: calc(100vh - 105px); }
+    .welcome { position: relative; display: grid; min-height: calc(100vh - 105px); overflow: hidden; place-items: center; padding: 45px 20px 70px; text-align: center; background: radial-gradient(ellipse at 50% 35%, #51248b2e, transparent 56%); }
+    .glow { position: absolute; top: 8%; left: 50%; width: min(660px, 90vw); height: min(480px, 65vh); border-radius: 50%; background: radial-gradient(ellipse, #985cff13, transparent 68%); filter: blur(20px); transform: translateX(-50%); pointer-events: none; }
+    .welcome-content { position: relative; width: min(650px, 100%); }
+    .welcome-brand { display: flex; align-items: center; justify-content: center; gap: 11px; margin-bottom: 45px; color: #f4effb; font-size: 24px; font-weight: 700; letter-spacing: 3px; }
+    .welcome-brand .mark { width: 38px; height: 38px; border-radius: 13px; font-size: 29px; }
+    .eyebrow { margin: 0 0 10px; color: #ddd1ef; font-size: 12px; font-weight: 700; letter-spacing: 4px; }
+    .eyebrow span { color: var(--purple); }
+    h1 { margin: 0; font-size: clamp(36px, 6vw, 62px); letter-spacing: -2px; line-height: 1.12; }
+    .intro { max-width: 460px; margin: 16px auto 28px; color: var(--muted); font-size: 15px; }
+    .search { display: flex; align-items: center; width: min(540px, 100%); height: 54px; gap: 12px; margin: auto; padding: 0 9px 0 17px; border: 1px solid #ffffff19; border-radius: 14px; background: #191520; box-shadow: 0 13px 50px #0005; }
+    .search:focus-within { border-color: #985cff80; box-shadow: 0 0 0 3px #985cff17, 0 13px 50px #0005; }
+    .search input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; color: white; font-size: 14px; }
+    .search input::placeholder { color: #837a8d; }
+    .search button, .primary { display: inline-grid; place-items: center; min-width: 38px; height: 38px; padding: 0 13px; border: 0; border-radius: 10px; background: var(--purple); color: white; cursor: pointer; font-size: 19px; }
+    .search button:hover, .primary:hover { background: var(--light-purple); color: #17131f; }
+    .quick-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 25px; }
+    .quick-link { padding: 8px 13px; border: 1px solid #ffffff12; border-radius: 20px; background: #ffffff07; color: #c8bfd2; text-decoration: none; font-size: 12px; }
+    .quick-link:hover { border-color: #985cff66; color: white; }
+    .note { max-width: 540px; margin: 25px auto 0; color: #888091; font-size: 12px; }
+    .note strong { color: var(--light-purple); font-weight: 500; }
+    .footer { position: absolute; bottom: 20px; color: #70687b; font-size: 10px; letter-spacing: 2px; }
+    .footer span { margin: 0 7px; color: var(--purple); }
+
+    .site-screen { min-height: calc(100vh - 105px); padding: 34px 22px; background: #111; }
+    .site-heading { display: flex; align-items: center; justify-content: space-between; gap: 16px; max-width: 1200px; margin: 0 auto 15px; }
+    .site-host { overflow: hidden; color: #c7bdd3; text-overflow: ellipsis; white-space: nowrap; }
+    .site-actions { display: flex; flex-shrink: 0; gap: 8px; }
+    .open-site { display: inline-flex; align-items: center; min-height: 36px; padding: 0 12px; border: 1px solid #ffffff18; border-radius: 9px; background: #ffffff0a; color: #eee8f5; text-decoration: none; }
+    .open-site:hover { border-color: #985cff75; }
+    .frame-shell { position: relative; width: min(1200px, 100%); height: calc(100vh - 190px); min-height: 340px; margin: auto; overflow: hidden; border: 1px solid #ffffff16; border-radius: 12px; background: white; }
+    iframe { width: 100%; height: 100%; border: 0; background: white; }
+    .frame-hint { position: absolute; right: 12px; bottom: 12px; max-width: 330px; padding: 9px 12px; border: 1px solid #ffffff20; border-radius: 9px; background: #17131ee8; color: #e4ddec; font-size: 12px; box-shadow: 0 5px 25px #0005; }
+    .toast { position: fixed; z-index: 5; right: 16px; bottom: 16px; max-width: min(400px, calc(100vw - 32px)); padding: 12px 15px; border: 1px solid #ffffff1a; border-radius: 10px; background: #201a2a; color: #e9e1f1; box-shadow: 0 10px 35px #0007; }
+    .library { position: fixed; z-index: 4; top: 98px; right: 12px; width: min(360px, calc(100vw - 24px)); max-height: min(70vh, 560px); overflow: auto; padding: 12px; border: 1px solid #ffffff1a; border-radius: 12px; background: #1b1723; box-shadow: 0 14px 40px #0009; }
+    .library-heading { display: flex; align-items: center; justify-content: space-between; margin: 4px 4px 8px; color: var(--light-purple); font-size: 15px; font-weight: 700; }
+    .library-heading button { padding: 4px 7px; border: 0; border-radius: 6px; background: transparent; color: #b6aabd; cursor: pointer; font-size: 12px; }
+    .library-heading button:hover, .library-item:hover { background: #ffffff10; }
+    .library-section { margin: 13px 4px 5px; color: #92879f; font-size: 11px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; }
+    .library-item { display: block; width: 100%; padding: 8px; overflow: hidden; border: 0; border-radius: 7px; background: transparent; color: #eee8f5; text-align: left; text-overflow: ellipsis; white-space: nowrap; cursor: pointer; }
+    .library-item small { display: block; overflow: hidden; color: #958b9f; text-overflow: ellipsis; }
+    .library-empty { padding: 8px; color: #a49bac; font-size: 12px; }
+    .hidden { display: none !important; }
+
+    .studio-page { min-height: 100vh; background: radial-gradient(circle at 50% 24%, #51248b24, transparent 46%), #0d0b12; }
+    .studio-nav { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 20px 9%; border-bottom: 1px solid var(--line); }
+    .studio-brand { display: flex; align-items: center; gap: 12px; color: white; font-size: 15px; font-weight: 700; letter-spacing: 2px; text-decoration: none; }
+    .studio-brand img { width: 39px; height: 39px; object-fit: contain; }
+    .studio-links { display: flex; flex-wrap: wrap; gap: 24px; }
+    .studio-links a { color: var(--muted); font-size: 13px; text-decoration: none; }
+    .studio-links a:hover { color: var(--light-purple); }
+    .studio-hero { display: grid; min-height: 70vh; place-items: center; padding: 55px 20px; text-align: center; }
+    .studio-hero-inner { max-width: 720px; }
+    .studio-kicker { margin: 0 0 12px; color: var(--light-purple); font-size: 12px; font-weight: 700; letter-spacing: 4px; }
+    .studio-hero h1 { margin: 0; font-size: clamp(40px, 7vw, 72px); letter-spacing: -3px; line-height: 1.08; }
+    .studio-hero h1 span { color: var(--purple); }
+    .studio-copy { max-width: 520px; margin: 18px auto 28px; color: var(--muted); font-size: 16px; }
+    .studio-button { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 22px; border: 0; border-radius: 9px; background: var(--purple); color: white; font-weight: 700; text-decoration: none; cursor: pointer; }
+    .studio-button:hover { background: var(--light-purple); color: #17131f; }
+    .studio-section { padding: 60px 9%; text-align: center; }
+    .studio-section h2 { margin: 0 0 8px; font-size: 28px; }
+    .studio-subtitle { margin: 0 0 30px; color: var(--muted); }
+    .studio-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; text-align: left; }
+    .studio-card { padding: 23px; border: 1px solid var(--line); border-radius: 12px; background: #17131f; }
+    .studio-card h3 { margin: 0 0 8px; color: var(--light-purple); font-size: 17px; }
+    .studio-card p { margin: 0; color: var(--muted); font-size: 13px; }
+    .studio-coming { border-block: 1px solid var(--line); background: #15101e; }
+    .studio-about { max-width: 570px; margin: auto; color: var(--muted); }
+    .studio-footer { padding: 22px; border-top: 1px solid var(--line); color: var(--muted); font-size: 12px; text-align: center; }
+    .studio-footer span { color: var(--purple); }
+
+    .return-studio { flex: 0 0 34px; }
+    .brand-glass { position: relative; display: inline-block; flex: 0 0 38px; width: 38px; height: 42px; }
+    .brand-glass::before { position: absolute; top: 3px; left: 4px; display: grid; width: 21px; height: 21px; place-items: center; border: 2px solid var(--light-purple); border-radius: 50%; background: #211932; color: white; content: "J"; font-size: 13px; font-weight: 700; }
+    .brand-glass img { position: absolute; top: 1px; left: 1px; width: 27px; height: 27px; overflow: hidden; border: 3px solid var(--light-purple); border-radius: 50%; background: #211932; object-fit: cover; transform: rotate(45deg); }
+    .brand-glass::after { position: absolute; top: 24px; left: 21px; width: 7px; height: 17px; border-radius: 5px; background: linear-gradient(#c4a5ff, #7040ca); content: ""; transform: rotate(-45deg); transform-origin: top center; }
+
+    @media (max-width: 680px) {
+      .tabbar, .toolbar { gap: 5px; padding-right: 8px; padding-left: 8px; }
+      .brand { min-width: 48px; }
+      .brand-name, .shield-label { display: none; }
+      .shield { width: 34px; justify-content: center; padding: 0; }
+      .nav .icon-button { width: 29px; }
+      .site-screen { padding: 18px 10px; }
+      .frame-shell { height: calc(100vh - 170px); }
+      .welcome-brand { margin-bottom: 36px; }
+      .studio-nav { flex-direction: column; padding: 16px 7%; }
+      .studio-links { justify-content: center; gap: 14px; }
+      .studio-cards { grid-template-columns: 1fr; }
+      .studio-section { padding: 48px 7%; }
+    }
+  </style>
+</head>
+<body>
+  <section id="studioPage" class="studio-page">
+    <nav class="studio-nav" aria-label="Jinxed Studios navigation">
+      <a class="studio-brand" href="#studioPage">
+        <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23985cff'/%3E%3Cpath d='M43 14v25c0 11-7 17-17 17-6 0-12-3-15-8l9-8c1 3 3 4 6 4 4 0 6-2 6-6V14z' fill='%2317111f'/%3E%3C/svg%3E" alt="Jinxed Studios J icon">
+        <span>JINXED STUDIOS</span>
+      </a>
+      <div class="studio-links">
+        <a href="#studioVision">Vision</a>
+        <a href="#studioFeatures">Features</a>
+        <a href="#studioAbout">About</a>
+      </div>
+    </nav>
+    <section class="studio-hero">
+      <div class="studio-hero-inner">
+        <p class="studio-kicker">WELCOME TO JINXED STUDIOS</p>
+        <h1>A LITTLE LESS <span>NOISE.</span></h1>
+        <p class="studio-copy">A little more internet. A comfortable place to explore, connect, and enjoy being online.</p>
+        <button id="enterBinx" class="studio-button" type="button">Discover Binx <span aria-hidden="true">&nbsp;→</span></button>
+      </div>
+    </section>
+    <section id="studioVision" class="studio-section">
+      <h2>A Different Kind of Internet.</h2>
+      <p class="studio-subtitle">Built around people, not interruptions.</p>
+      <div class="studio-cards">
+        <article class="studio-card"><h3>Less Noise</h3><p>Fewer interruptions and less unnecessary advertising.</p></article>
+        <article class="studio-card"><h3>Your Space</h3><p>A welcoming environment where you can be yourself.</p></article>
+        <article class="studio-card"><h3>Your Experience</h3><p>Explore, discover, and enjoy the internet your way.</p></article>
+      </div>
+    </section>
+    <section id="studioFeatures" class="studio-section studio-coming">
+      <h2>Something Different Is Coming.</h2>
+      <p class="studio-subtitle">More freedom. More connection. Less unnecessary noise.</p>
+      <button class="studio-button enter-binx" type="button">Open Binx →</button>
+    </section>
+    <section id="studioAbout" class="studio-section">
+      <h2>Welcome to Jinxed Studios.</h2>
+      <p class="studio-subtitle">A new perspective on the online world.</p>
+      <p class="studio-about">We believe the internet should be enjoyable, welcoming, and built around the people who use it. That's the experience we're working to create.</p>
+    </section>
+    <footer class="studio-footer">© 2026 <span>Jinxed Studios</span>. A little less noise. A little more internet.</footer>
+  </section>
+
+  <div id="browserApp" class="hidden">
+  <header>
+    <div class="tabbar">
+      <button id="returnStudio" class="icon-button return-studio" title="Back to Jinxed Studios" aria-label="Back to Jinxed Studios">←</button>
+      <div class="brand">
+        <span class="brand-glass"><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23985cff'/%3E%3Cpath d='M43 14v25c0 11-7 17-17 17-6 0-12-3-15-8l9-8c1 3 3 4 6 4 4 0 6-2 6-6V14z' fill='%2317111f'/%3E%3C/svg%3E" alt=""></span>
+        <span class="brand-name">BINX</span>
+      </div>
+      <div id="tabs" aria-label="Binx prototype tabs"></div>
+      <button id="newTab" class="icon-button" title="New Binx tab" aria-label="New tab">+</button>
+    </div>
+    <div class="toolbar">
+      <div class="nav">
+        <button id="back" class="icon-button" title="Back" aria-label="Back">←</button>
+        <button id="forward" class="icon-button" title="Forward" aria-label="Forward">→</button>
+        <button id="reload" class="icon-button" title="Reload" aria-label="Reload">↻</button>
+      </div>
+      <form id="addressForm" role="search">
+        <span class="search-mark" aria-hidden="true">⌕</span>
+        <input id="address" aria-label="Search or enter an address" placeholder="Search Google or enter a website" autocomplete="off">
+        <button id="bookmark" class="icon-button" type="button" title="Save bookmark" aria-label="Save bookmark">☆</button>
+      </form>
+      <button id="shield" class="shield" title="Ad blocking is not available in a normal webpage">
+        <span class="shield-dot"></span><span class="shield-label">Blocker unavailable</span>
+      </button>
+      <button id="menuButton" class="icon-button" aria-label="Open saved sites and history" title="Saved sites and history">⋯</button>
+    </div>
+  </header>
+
+  <main>
+    <section id="home" class="welcome">
+      <div class="glow"></div>
+      <div class="welcome-content">
+        <div class="welcome-brand"><span class="mark">b</span><span>binx</span></div>
+        <p class="eyebrow">A LITTLE LESS <span>NOISE.</span></p>
+        <h1>A little more internet.</h1>
+        <p class="intro">A comfortable place to explore, connect, and enjoy being online.</p>
+        <form id="searchForm" class="search" role="search">
+          <span class="search-mark" aria-hidden="true">⌕</span>
+          <input id="searchInput" aria-label="Search Google or enter a website" placeholder="Search Google or enter a website" autocomplete="off">
+          <button type="submit" aria-label="Search">→</button>
+        </form>
+        <div class="quick-links">
+          <a class="quick-link" href="https://www.google.com" target="_blank" rel="noopener">Google</a>
+          <a class="quick-link" href="https://www.youtube.com" target="_blank" rel="noopener">YouTube</a>
+          <a class="quick-link" href="https://www.wikipedia.org" target="_blank" rel="noopener">Wikipedia</a>
+          <a class="quick-link" href="https://github.com" target="_blank" rel="noopener">GitHub</a>
+        </div>
+        <p class="note"><strong>Web prototype:</strong> Search opens real Google results in Chrome. Sites that refuse embedding can be opened in a regular Chrome tab. A webpage can’t replace Chrome’s browser controls or block ads on other sites.</p>
+      </div>
+      <div class="footer">BINX WEB PROTOTYPE <span>·</span> BUILT AROUND YOU</div>
+    </section>
+
+    <section id="siteScreen" class="site-screen hidden">
+      <div class="site-heading">
+        <span id="siteHost" class="site-host"></span>
+        <div class="site-actions">
+          <button id="saveSite" class="open-site" type="button">☆ Save</button>
+          <a id="openExternal" class="open-site" target="_blank" rel="noopener">Open in Chrome ↗</a>
+        </div>
+      </div>
+      <div class="frame-shell">
+        <iframe id="siteFrame" title="Website preview" referrerpolicy="strict-origin-when-cross-origin"></iframe>
+        <div class="frame-hint">If this site is blank or blocked, choose <strong>Open in Chrome</strong>.</div>
+      </div>
+    </section>
+  </main>
+  <aside id="library" class="library hidden" aria-label="Bookmarks and recent history"></aside>
+  <div id="toast" class="toast hidden" role="status"></div>
+  </div>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const storageKey = "binx-web-prototype-v1";
+    let data = loadData();
+    let tabs = [{ id: 1, title: "New tab", url: "", trail: [], trailIndex: -1 }];
+    let activeId = 1;
+    let nextId = 2;
+    let toastTimer;
+
+    function loadData() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(storageKey) || "{}");
+        return {
+          bookmarks: Array.isArray(saved.bookmarks) ? saved.bookmarks : [],
+          history: Array.isArray(saved.history) ? saved.history : []
+        };
+      } catch {
+        return { bookmarks: [], history: [] };
+      }
+    }
+
+    function saveData() {
+      localStorage.setItem(storageKey, JSON.stringify(data));
+    }
+
+    function showBinx(updateHistory = true) {
+      $("studioPage").classList.add("hidden");
+      $("browserApp").classList.remove("hidden");
+      document.title = "Binx";
+      if (updateHistory) window.history.pushState({ view: "binx" }, "", "#binx");
+      render();
+      $("searchInput").focus();
+    }
+
+    function showStudio(updateHistory = true) {
+      $("browserApp").classList.add("hidden");
+      $("studioPage").classList.remove("hidden");
+      document.title = "Jinxed Studios";
+      if (updateHistory) window.history.pushState({ view: "studio" }, "", "#studio");
+    }
+
+    function currentTab() {
+      return tabs.find((tab) => tab.id === activeId);
+    }
+
+    function pageUrl(input) {
+      const value = input.trim();
+      if (!value) return "";
+      if (/^https?:\/\//i.test(value)) return value;
+      if (/^(localhost|[\w-]+(\.[\w-]+)+)(:\d+)?([/?#].*)?$/i.test(value)) return `https://${value}`;
+      return `https://www.google.com/search?q=${encodeURIComponent(value)}`;
+    }
+
+    function isSearchQuery(input) {
+      const value = input.trim();
+      return Boolean(value) && !/^https?:\/\//i.test(value) &&
+        !/^(localhost|[\w-]+(\.[\w-]+)+)(:\d+)?([/?#].*)?$/i.test(value);
+    }
+
+    function showToast(message) {
+      $("toast").textContent = message;
+      $("toast").classList.remove("hidden");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => $("toast").classList.add("hidden"), 4000);
+    }
+
+    function renderTabs() {
+      $("tabs").replaceChildren();
+      for (const tab of tabs) {
+        const button = document.createElement("button");
+        button.className = `tab${tab.id === activeId ? " active" : ""}`;
+        const label = document.createElement("span");
+        label.className = "tab-label";
+        label.textContent = tab.title;
+        const close = document.createElement("span");
+        close.className = "close-tab";
+        close.textContent = "×";
+        close.title = "Close tab";
+        close.addEventListener("click", (event) => {
+          event.stopPropagation();
+          closeTab(tab.id);
+        });
+        button.append(label, close);
+        button.addEventListener("click", () => {
+          activeId = tab.id;
+          render();
+        });
+        $("tabs").append(button);
+      }
+    }
+
+    function render() {
+      renderTabs();
+      const tab = currentTab();
+      const atHome = !tab?.url;
+      $("home").classList.toggle("hidden", !atHome);
+      $("siteScreen").classList.toggle("hidden", atHome);
+      $("address").value = tab?.url || "";
+      $("back").disabled = !tab || tab.trailIndex <= 0;
+      $("forward").disabled = !tab || tab.trailIndex >= tab.trail.length - 1;
+      if (atHome) {
+        $("siteFrame").removeAttribute("src");
+        $("siteHost").textContent = "";
+      } else {
+        try {
+          const host = new URL(tab.url).hostname;
+          $("siteHost").textContent = host;
+          $("openExternal").href = tab.url;
+          $("siteFrame").src = tab.url;
+        } catch {
+          $("siteHost").textContent = tab.url;
+        }
+      }
+      const saved = data.bookmarks.some((item) => item.url === tab?.url);
+      $("bookmark").textContent = saved ? "★" : "☆";
+      $("saveSite").textContent = saved ? "★ Saved" : "☆ Save";
+    }
+
+    function navigate(raw, newTab = false) {
+      const url = pageUrl(raw);
+      if (!url) return;
+      if (isSearchQuery(raw) || /^https:\/\/www\.google\.com\/search(?:\?|$)/i.test(url)) {
+        data.history.unshift({ url, title: `Google: ${raw}`, at: Date.now() });
+        data.history = data.history.slice(0, 100);
+        saveData();
+        const link = document.createElement("a");
+        link.href = url;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        document.body.append(link);
+        link.click();
+        link.remove();
+        showToast("Opened real Google results in a Chrome tab.");
+        return;
+      }
+      let tab = currentTab();
+      if (newTab) {
+        tab = { id: nextId++, title: "Loading…", url: "", trail: [], trailIndex: -1 };
+        tabs.push(tab);
+        activeId = tab.id;
+      }
+      if (!Array.isArray(tab.trail)) {
+        tab.trail = tab.url ? [{ url: tab.url, title: tab.title }] : [];
+        tab.trailIndex = tab.trail.length - 1;
+      }
+      tab.url = url;
+      try { tab.title = new URL(url).hostname || "Search"; } catch { tab.title = "Search"; }
+      tab.trail = tab.trail.slice(0, tab.trailIndex + 1);
+      tab.trail.push({ url, title: tab.title });
+      tab.trailIndex = tab.trail.length - 1;
+      data.history.unshift({ url, title: tab.title, at: Date.now() });
+      data.history = data.history.slice(0, 100);
+      saveData();
+      render();
+    }
+
+    function closeTab(id) {
+      if (tabs.length === 1) {
+        tabs = [{ id: nextId++, title: "New tab", url: "", trail: [], trailIndex: -1 }];
+        activeId = tabs[0].id;
+      } else {
+        const index = tabs.findIndex((tab) => tab.id === id);
+        tabs = tabs.filter((tab) => tab.id !== id);
+        if (activeId === id) activeId = tabs[Math.max(0, index - 1)].id;
+      }
+      render();
+    }
+
+    function toggleBookmark() {
+      const tab = currentTab();
+      if (!tab?.url) return;
+      const index = data.bookmarks.findIndex((item) => item.url === tab.url);
+      if (index >= 0) data.bookmarks.splice(index, 1);
+      else data.bookmarks.unshift({ url: tab.url, title: tab.title });
+      saveData();
+      render();
+      showToast(index >= 0 ? "Bookmark removed." : "Bookmark saved on this device.");
+    }
+
+    function moveHistory(offset) {
+      const tab = currentTab();
+      const index = tab.trailIndex + offset;
+      if (!tab || index < 0 || index >= tab.trail.length) return;
+      tab.trailIndex = index;
+      tab.url = tab.trail[index].url;
+      tab.title = tab.trail[index].title;
+      render();
+    }
+
+    function renderLibrary() {
+      const library = $("library");
+      library.replaceChildren();
+      const heading = document.createElement("div");
+      heading.className = "library-heading";
+      heading.textContent = "Your Binx library";
+      const clear = document.createElement("button");
+      clear.textContent = "Clear history";
+      clear.addEventListener("click", () => {
+        data.history = [];
+        saveData();
+        renderLibrary();
+        showToast("Recent history cleared.");
+      });
+      heading.append(clear);
+      library.append(heading);
+      for (const [label, items] of [["Bookmarks", data.bookmarks], ["Recent history", data.history]]) {
+        const section = document.createElement("div");
+        section.className = "library-section";
+        section.textContent = label;
+        library.append(section);
+        if (!items.length) {
+          const empty = document.createElement("div");
+          empty.className = "library-empty";
+          empty.textContent = "Nothing here yet.";
+          library.append(empty);
+        } else {
+          for (const item of items.slice(0, 20)) {
+            const button = document.createElement("button");
+            button.className = "library-item";
+            button.textContent = item.title;
+            const url = document.createElement("small");
+            url.textContent = item.url;
+            button.append(url);
+            button.addEventListener("click", () => {
+              navigate(item.url);
+              library.classList.add("hidden");
+            });
+            library.append(button);
+          }
+        }
+      }
+    }
+
+    $("enterBinx").addEventListener("click", showBinx);
+    document.querySelectorAll(".enter-binx").forEach((button) => button.addEventListener("click", showBinx));
+    $("returnStudio").addEventListener("click", () => showStudio());
+    window.addEventListener("popstate", () => {
+      if (window.location.hash === "#binx") showBinx(false);
+      else showStudio(false);
+    });
+    document.querySelectorAll(".brand-glass img").forEach((image) => {
+      image.addEventListener("error", () => { image.hidden = true; });
+    });
+
+    $("searchForm").addEventListener("submit", (event) => {
+      event.preventDefault();
+      navigate($("searchInput").value);
+    });
+    $("addressForm").addEventListener("submit", (event) => {
+      event.preventDefault();
+      navigate($("address").value);
+    });
+    $("newTab").addEventListener("click", () => {
+      tabs.push({ id: nextId++, title: "New tab", url: "", trail: [], trailIndex: -1 });
+      activeId = tabs[tabs.length - 1].id;
+      render();
+      $("searchInput").focus();
+    });
+    $("bookmark").addEventListener("click", toggleBookmark);
+    $("saveSite").addEventListener("click", toggleBookmark);
+    $("shield").addEventListener("click", () => {
+      showToast("Ad blocking needs a browser extension or desktop app. A webpage can’t filter ads on other sites.");
+    });
+    $("back").addEventListener("click", () => moveHistory(-1));
+    $("forward").addEventListener("click", () => moveHistory(1));
+    $("reload").addEventListener("click", () => {
+      if (currentTab()?.url) $("siteFrame").src = currentTab().url;
+      else showToast("This is the Binx start page.");
+    });
+    $("menuButton").addEventListener("click", () => {
+      renderLibrary();
+      $("library").classList.toggle("hidden");
+    });
+    document.addEventListener("keydown", (event) => {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "t") {
+        event.preventDefault();
+        $("newTab").click();
+      } else if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "l") {
+        event.preventDefault();
+        $("address").focus();
+        $("address").select();
+      } else if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "w" && tabs.length > 1) {
+        event.preventDefault();
+        closeTab(activeId);
+      }
+    });
+    render();
+  </script>
+</body>
+</html>
